@@ -28,7 +28,7 @@ const BEYAZ_HARITA = Object.fromEntries(
 const logoBul = (ad) => LOGO_HARITA[slugla(ad)] || null;
 
 /* Yayin oneki (vite base). Kokte '' olur, /website altinda '/website'. */
-const ONEK = import.meta.env.BASE_URL.replace(/\/+$/, '');
+export const ONEK = import.meta.env.BASE_URL.replace(/\/+$/, '');
 
 export const foto = (d) => ONEK + '/varliklar/foto/' + d;
 /* Logo yolu uretimi disariya acilmaz: cagiran taraf hangi klasoru

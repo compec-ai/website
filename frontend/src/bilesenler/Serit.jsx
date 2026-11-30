@@ -71,9 +71,10 @@ export default function Serit({ kurumlar }) {
      tercihinde hic baslamaz (o durumda kap kendi yatay kaydirmasini kullanir). */
   useEffect(() => {
     if (azaltilmis()) return undefined;
+    const ray = rayRef.current;
+    if (!ray) return undefined;
     let kimlik = 0;
     const d = durum.current;
-    d.son = 0;
     const adim = (t) => {
       kimlik = requestAnimationFrame(adim);
       const gecen = d.son ? Math.min((t - d.son) / 1000, 0.1) : 0;
@@ -82,8 +83,19 @@ export default function Serit({ kurumlar }) {
       d.x = sar(d.x - d.hiz * gecen);
       if (rayRef.current) rayRef.current.style.transform = `translate3d(${d.x}px,0,0)`;
     };
-    kimlik = requestAnimationFrame(adim);
-    return () => cancelAnimationFrame(kimlik);
+    const basla = () => { if (!kimlik) { d.son = 0; kimlik = requestAnimationFrame(adim); } };
+    const dur = () => { if (kimlik) { cancelAnimationFrame(kimlik); kimlik = 0; } };
+
+    /* Serit ekran disindayken dongu DURUR (2026-11-30, Mustafa'nin "ana sayfa
+       kasiyor" bildirimi). Oncesinde sayfanin en altina inilse bile her karede
+       calisiyordu; zayif telefonda bos yere ana is parcacigi mesguldu.
+       document.hidden'i rAF zaten hallediyor, burada yalniz gorunurluk var. */
+    const gozcu = new IntersectionObserver(
+      ([g]) => (g && g.isIntersecting ? basla() : dur()),
+      { rootMargin: '200px' },
+    );
+    gozcu.observe(ray);
+    return () => { gozcu.disconnect(); dur(); };
   }, [sar]);
 
   if (!ogeler.length) return null;

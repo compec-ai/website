@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { useTumEtkinlikler } from '../lib/api.js';
 import { Baslik } from '../bilesenler/Duzen.jsx';
 import Durum from '../bilesenler/Durum.jsx';
-import { foto, bashARF } from '../lib/bicim.js';
+import { bashARF } from '../lib/bicim.js';
+import Foto from '../bilesenler/Foto.jsx';
 
 export default function Etkinlikler() {
   const { yukleniyor, hata, veri } = useTumEtkinlikler();
@@ -34,7 +35,7 @@ export default function Etkinlikler() {
                 <div className="satir-yil">{e.yil || ''}</div>
                 <div className="satir-kare">
                   {e.foto
-                    ? <img src={foto(e.foto)} alt={e.ad + ' etkinliğinden bir kare'} loading="lazy" />
+                    ? <Foto kaynak={e.foto} alt={e.ad + ' etkinliğinden bir kare'} boyutlar="(max-width: 940px) 200px, 104px" />
                     : <span aria-hidden="true">{bashARF(e.ad)}</span>}
                 </div>
                 <div>

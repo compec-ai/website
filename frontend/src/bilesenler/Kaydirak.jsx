@@ -22,9 +22,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
      etiket  aria-label
      sure    otomatik ilerleme araligi (ms)
      sinif   kaba eklenen ek sinif
-     anahtar (oge, indeks) => React key */
+     anahtar (oge, indeks) => React key
+     elleBekleme  elle kare cevrildikten sonra otomatik ilerlemenin bekledigi
+                  sure (ms). 0 (varsayilan) = bekleme yok, eski davranis. */
 
 const DAR = '(max-width: 700px)';
+
 
 function medya(sorgu) {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -46,13 +49,15 @@ function useMedya(sorgu) {
 
 export default function Kaydirak({
   ogeler, goster = 1, cocuk, etiket, sure = 6500, sinif = '', anahtar,
-  denetim = true, onDegis,
+  denetim = true, onDegis, elleBekleme = 0,
 }) {
   const dar = useMedya(DAR);
   const azalt = useMedya('(prefers-reduced-motion: reduce)');
   const [gizli, setGizli] = useState(() => (typeof document !== 'undefined' ? document.hidden : false));
   const [duruyor, setDuruyor] = useState(false);
   const [i, setI] = useState(0);
+  const [soguyor, setSoguyor] = useState(false);
+  const [elleSayac, setElleSayac] = useState(0);
   const pencere = useRef(null);
   const cekme = useRef(null);
 
@@ -64,6 +69,20 @@ export default function Kaydirak({
   const git = useCallback((h) => setI(() => Math.max(0, Math.min(enSon, h))), [enSon]);
   useEffect(() => { setI((o) => Math.min(o, enSon)); }, [enSon]);
 
+  /* Elle kare degistiren her yol (parmak, ok, nokta, odak) buradan gecer:
+     elleBekleme > 0 ise soguma baslar ve otomatik ilerleme o kadar ms durur.
+     Varsayilan 0, yani bu fren yalnizca isteyen kaydirakta calisir (su an
+     ana sayfadaki yonetim kurulu kaydiragi; Mustafa istegi 2026-11-30).
+     Sayac art arda mudahalede sureyi bastan baslatir (yalnizca `soguyor`
+     bayragina bakilsa ikinci dokunus sureyi uzatmazdi). */
+  const elleGit = useCallback((h) => {
+    if (elleBekleme > 0) {
+      setSoguyor(true);
+      setElleSayac((s) => s + 1);
+    }
+    git(h);
+  }, [git, elleBekleme]);
+
   /* Ust bilesen etkin kareyi bilmek isteyebilir (kahraman bindirme metni). */
   useEffect(() => { if (onDegis) onDegis(i); }, [i, onDegis]);
 
@@ -74,11 +93,20 @@ export default function Kaydirak({
     return () => document.removeEventListener('visibilitychange', bak);
   }, []);
 
+  /* Soguma sayaci. Bilesen sokulurse zamanlayici temizlenir. */
   useEffect(() => {
-    if (azalt || duruyor || gizli || enSon === 0) return undefined;
+    if (!soguyor) return undefined;
+    const t = setTimeout(() => setSoguyor(false), elleBekleme);
+    return () => clearTimeout(t);
+  }, [soguyor, elleSayac, elleBekleme]);
+
+  /* `soguyor` bagimliliklarda: soguma bitince aralik SIFIRDAN kurulur, yarisi
+     gecmis bir aralik hemen atesleyip kareyi kaydirmaz. */
+  useEffect(() => {
+    if (azalt || duruyor || gizli || soguyor || enSon === 0) return undefined;
     const t = setInterval(() => setI((o) => (o >= enSon ? 0 : o + 1)), sure);
     return () => clearInterval(t);
-  }, [azalt, duruyor, gizli, enSon, sure]);
+  }, [azalt, duruyor, gizli, soguyor, enSon, sure]);
 
   /* Parmakla kaydirma. Esik asilmadan kare degismez, dikey kaydirma bozulmaz. */
   const bas = (o) => {
@@ -92,7 +120,7 @@ export default function Kaydirak({
     const dy = o.clientY - c.y;
     if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy)) return;
     c.karar = true;
-    git(i + (dx < 0 ? 1 : -1));
+    elleGit(i + (dx < 0 ? 1 : -1));
   };
   const birak = () => { cekme.current = null; };
 
@@ -103,8 +131,8 @@ export default function Kaydirak({
     if (!kare || !pencere.current) return;
     const sira = Number(kare.dataset.sira);
     if (Number.isNaN(sira)) return;
-    if (sira < i) git(sira);
-    else if (sira > i + gorunen - 1) git(sira - gorunen + 1);
+    if (sira < i) elleGit(sira);
+    else if (sira > i + gorunen - 1) elleGit(sira - gorunen + 1);
   };
   const kaydi = () => { if (pencere.current) pencere.current.scrollLeft = 0; };
 
@@ -140,17 +168,17 @@ export default function Kaydirak({
               <button type="button" key={s}
                 className={'nokta' + (s === i ? ' etkin' : '')}
                 aria-label={`${s + 1}. kare`} aria-current={s === i}
-                onClick={() => git(s)} />
+                onClick={() => elleGit(s)} />
             ))}
           </div>
           <div className="kaydirak-ok">
             <button type="button" aria-label="Önceki" disabled={i === 0}
-              onClick={() => git(i - 1)}>
+              onClick={() => elleGit(i - 1)}>
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
                 strokeWidth="1.8"><path d="M15 5l-7 7 7 7" /></svg>
             </button>
             <button type="button" aria-label="Sonraki" disabled={i === enSon}
-              onClick={() => git(i + 1)}>
+              onClick={() => elleGit(i + 1)}>
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
                 strokeWidth="1.8"><path d="M9 5l7 7-7 7" /></svg>
             </button>

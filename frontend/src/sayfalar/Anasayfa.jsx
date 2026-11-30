@@ -1,11 +1,12 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '../lib/api.js';
 import { Baslik, IKON } from '../bilesenler/Duzen.jsx';
 import Serit from '../bilesenler/Serit.jsx';
 import Durum from '../bilesenler/Durum.jsx';
 import Kaydirak from '../bilesenler/Kaydirak.jsx';
-import { sayi, foto, bashARF, seritKurumlari } from '../lib/bicim.js';
+import Kahraman from '../bilesenler/Kahraman.jsx';
+import Foto from '../bilesenler/Foto.jsx';
+import { sayi, bashARF, seritKurumlari } from '../lib/bicim.js';
 import KurumLogosu from '../bilesenler/KurumLogosu.jsx';
 
 const AMIRAL = ['techsummit', 'datacamp', 'digitalized'];
@@ -22,7 +23,6 @@ const BUYUK_YIL = [1994, 2013, 2017, 2026];
 /* Hero kareleri varliklar/foto/hero altindaki 1600px optimize kopyalardan
    yuklenir (orijinaller 660KB-1.6MB, kopyalar 150-390KB). Yeni hero fotografi
    eklerken kopyasi da uretilmeli; bkz. ayni klasordeki dosyalar. */
-const heroFoto = (yol) => foto('hero/' + String(yol).split('/').pop());
 
 const KAHRAMAN_ILK = {
   anahtar: 'dc23-havadan',
@@ -35,7 +35,6 @@ const KAHRAMAN_ILK = {
 };
 
 export default function Anasayfa() {
-  const [etkinKare, setEtkinKare] = useState(0);
   const { yukleniyor, hata, veri } = useApi({
     ozet: '/api/ozet', etkinlikler: '/api/etkinlikler', kurumlar: '/api/kurumlar',
     konusmacilar: '/api/konusmacilar', kanitlar: '/api/kanitlar',
@@ -83,42 +82,7 @@ export default function Anasayfa() {
   return (
     <>
       {baslik}
-      <section className="kahraman">
-        {/* Ali Kagan tarifi (2026-08-16): baslik fotografin USTUNDE sabit,
-            altindaki aciklama kareyle birlikte degisir, ok/nokta/kunye yok,
-            kareler 10 saniyede bir kendiliginden gecer. */}
-        <div className="kahraman-sahne">
-          <Kaydirak sinif="kahraman-kaydirak" goster={1} sure={10000}
-            denetim={false} onDegis={setEtkinKare}
-            etiket="Etkinlik fotoğrafları" ogeler={kahramanKareler}
-            anahtar={(k) => k.anahtar}
-            cocuk={(k, s) => (
-              <figure className="kahraman-kare">
-                <div className="kahraman-foto">
-                  <img src={heroFoto(k.foto)} alt={k.alt}
-                    width={k.en} height={k.boy}
-                    loading={s === 0 ? 'eager' : 'lazy'}
-                    fetchPriority={s === 0 ? 'high' : 'low'} />
-                </div>
-              </figure>
-            )} />
-          <div className="kahraman-bindirme">
-            <div className="kap">
-              <h1>Boğaziçi'nde teknoloji, <span>1994'ten beri.</span></h1>
-              <p className="kahraman-ozet" key={etkinKare}>
-                {(() => {
-                  const k = kahramanKareler[Math.min(etkinKare, kahramanKareler.length - 1)];
-                  return [k.kunye, k.aciklama].filter(Boolean).join('. ');
-                })()}
-              </p>
-              <div className="kahraman-eylem">
-                <Link className="dugme" to="/kayit" data-olcum="uye_ol_tikla" data-olcum-veri="kahraman">Üye ol</Link>
-                <Link className="dugme sade" to="/arsiv">Arşive gir</Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Kahraman kareler={kahramanKareler} />
 
       <section className="bolum">
         <div className="kap">
@@ -159,7 +123,7 @@ export default function Anasayfa() {
               return (
                 <Link className="gemi" to={'/etkinlik/' + e.slug} key={e.slug}>
                   {e.foto
-                    ? <div className="gemi-foto"><img src={foto(e.foto)} alt="" loading="lazy" /></div>
+                    ? <div className="gemi-foto"><Foto kaynak={e.foto} alt="" boyutlar="(max-width: 980px) 100vw, 420px" /></div>
                     : <div className="gemi-yazisiz">{numara ? <b>{numara[1]}</b> : null}</div>}
                   <div className="gemi-ic">
                     <span className="gemi-etiket">{e.tur || ''}</span>
@@ -260,13 +224,15 @@ export default function Anasayfa() {
             </div>
             <div className="yan"><Link to="/ekip">Üye dizinine git</Link></div>
           </div>
-          <Kaydirak sinif="kaydirak-ekip" goster={4} sure={6000}
+          {/* Elle cevirince 2 sn otomatik gecis durur (Mustafa istegi,
+              2026-11-30): yalnizca bu kaydirakta. */}
+          <Kaydirak sinif="kaydirak-ekip" goster={4} sure={6000} elleBekleme={2000}
             etiket="Yönetim kurulu" ogeler={ekip} anahtar={(k) => k.slug}
             cocuk={(k) => (
               <article className="kisi">
                 <div className="kisi-foto">
                   {k.foto
-                    ? <img src={foto(k.foto)} alt={k.ad} loading="lazy" />
+                    ? <Foto kaynak={k.foto} alt={k.ad} boyutlar="(max-width: 700px) 100vw, 25vw" />
                     : <div className="kisi-bos" aria-hidden="true">{bashARF(k.ad)}</div>}
                 </div>
                 <div className="kisi-ic">

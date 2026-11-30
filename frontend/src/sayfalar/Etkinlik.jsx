@@ -2,8 +2,9 @@ import { Link, useParams } from 'react-router-dom';
 import { useApi } from '../lib/api.js';
 import { Baslik } from '../bilesenler/Duzen.jsx';
 import Durum from '../bilesenler/Durum.jsx';
-import { sayi, foto, KADEME } from '../lib/bicim.js';
+import { sayi, KADEME } from '../lib/bicim.js';
 import Bulunamadi from './Bulunamadi.jsx';
+import Foto from '../bilesenler/Foto.jsx';
 
 export default function Etkinlik() {
   const { slug } = useParams();
@@ -52,7 +53,7 @@ export default function Etkinlik() {
 
           {e.foto ? (
             <figure className="giris-foto">
-              <img src={foto(e.foto)} alt={e.ad} width="2200" height="1650" />
+              <Foto kaynak={e.foto} alt={e.ad} boyutlar="100vw" oncelik />
               <figcaption><span>{e.mekan || ''}</span><span>Boğaziçi Üniversitesi</span></figcaption>
             </figure>
           ) : null}

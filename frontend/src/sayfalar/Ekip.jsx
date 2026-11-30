@@ -3,8 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useApi } from '../lib/api.js';
 import { Baslik } from '../bilesenler/Duzen.jsx';
 import Durum from '../bilesenler/Durum.jsx';
-import { foto, bashARF, sadelestir } from '../lib/bicim.js';
+import { bashARF, sadelestir } from '../lib/bicim.js';
 import Baglantilar from '../bilesenler/Baglantilar.jsx';
+import Foto from '../bilesenler/Foto.jsx';
 
 export default function Ekip() {
   const { yukleniyor, hata, veri } = useApi({ uyeler: '/api/uyeler' });
@@ -81,7 +82,7 @@ export default function Ekip() {
                   <article className="kart" key={k.slug}>
                     <div className="kart-foto">
                       {k.foto
-                        ? <img src={foto(k.foto)} alt={k.ad} loading="lazy" />
+                        ? <Foto kaynak={k.foto} alt={k.ad} boyutlar="(max-width: 700px) 50vw, 260px" />
                         : <div className="kart-bos" aria-hidden="true">{bashARF(k.ad)}</div>}
                     </div>
                     <div className="kart-ic">

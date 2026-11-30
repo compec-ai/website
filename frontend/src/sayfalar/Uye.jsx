@@ -3,8 +3,9 @@ import { useApi } from '../lib/api.js';
 import { Baslik } from '../bilesenler/Duzen.jsx';
 import Durum from '../bilesenler/Durum.jsx';
 import Baglantilar from '../bilesenler/Baglantilar.jsx';
-import { foto, bashARF } from '../lib/bicim.js';
+import { bashARF } from '../lib/bicim.js';
 import Bulunamadi from './Bulunamadi.jsx';
+import Foto from '../bilesenler/Foto.jsx';
 
 export default function Uye() {
   const { slug } = useParams();
@@ -25,7 +26,7 @@ export default function Uye() {
           <div className="kisi-ust">
             <div className="foto">
               {k.foto
-                ? <img src={foto(k.foto)} alt={k.ad} />
+                ? <Foto kaynak={k.foto} alt={k.ad} boyutlar="(max-width: 700px) 100vw, 320px" oncelik />
                 : <div className="kart-bos" aria-hidden="true">{bashARF(k.ad)}</div>}
             </div>
             <div>
